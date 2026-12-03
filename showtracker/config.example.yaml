@@ -1,0 +1,38 @@
+# Copy to config.yaml and edit. Secrets (bot token) go in .env, not here.
+city: chennai
+poll_minutes: 5          # how often to check
+jitter: 0.3              # +/-30% random spread so checks don't look robotic
+days_ahead: 7            # dates to scan when a watch has no explicit dates
+db_path: data/showtracker.db
+
+notify:
+  telegram:
+    chat_id: ""          # or set TELEGRAM_CHAT_ID in .env
+
+watches:
+  # 1. Tell me when bookings open / shows get added, premium formats only
+  - name: "Big movie: premium screens"
+    movie: "Movie name here"          # name (partial ok) or BMS code like ET00123456
+    formats: [IMAX, PXL, BIGPIX]       # any spelling: "P[XL]", "Big Pix" etc.
+    alerts: [bookings_open, new_show, availability]
+
+  # 2. A specific screen at a specific theatre
+  - name: "Big movie: Palazzo P[XL] screen"
+    movie: "Movie name here"
+    venues: ["Palazzo"]
+    screens: ["PXL", "AUDI 1"]         # aliases; check the real name after recon
+    dates: {from: 2026-12-18, to: 2026-12-21}
+    alerts: [bookings_open, new_show]
+
+  # 3. My exact seats, in any show on that screen over the weekend,
+  #    with a fallback of any 2 seats together in rows G-J
+  - name: "Big movie: my IMAX seats"
+    movie: "Movie name here"
+    formats: [IMAX]
+    dates: {from: 2026-12-18, to: 2026-12-21}
+    alerts: [specific_seats, availability]
+    seats:
+      exact: [H12, H13]
+      match: all                       # all = both free; any = either one
+      min_adjacent: 2                  # fallback (only alerts on seats that FREE UP)
+      rows: [G, H, J]

@@ -1,0 +1,10 @@
+services:
+  showtracker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+    working_dir: /app
+    shm_size: "512mb"   # Chromium needs more than Docker's default 64 MB

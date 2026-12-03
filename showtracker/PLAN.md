@@ -196,6 +196,29 @@ watches:
       fallback: { min_adjacent: 2, rows: [G, H, J] }
 ```
 
-## 7. Open questions (need your answers)
+## 7. Decisions (3 Dec 2026)
 
-See the chat. Answers will be recorded here.
+| Question | Answer |
+|----------|--------|
+| Where it runs | **VM on the home NAS** (residential IP, so the Cloudflare block doesn't apply) |
+| City | **Chennai** |
+| Formats | All, with focus on **IMAX, Big Pix, P[XL]** |
+| Alerts wanted | **Both** bookings-open/new-show **and** freed/specific seats |
+| Channel | Easiest to build: **Telegram** |
+| Interval | **5 min** is fine |
+| Scope | **Movies only**, **alerts only** (you book yourself) |
+| Location of code | `showtracker/` folder in GCP529, branch `ccr-92f6ef6f-ffgomd`; to be moved to its own repo later |
+| Fallback seats | Default chosen: optional per watch (`min_adjacent` / `rows`), fires only when seats **free up**, never on top of an exact-seat alert in the same check |
+
+## 8. Progress
+
+- [x] Models, config, format/screen matching (IMAX / P[XL] / Big Pix aliases)
+- [x] Diff engine: bookings open, new show, sold-out → available, exact seats (all/any), favourite seats on new shows, adjacent-block fallback
+- [x] SQLite state + 30-min dedupe cooldown; Telegram notifier; console fallback
+- [x] Tracker loop with jitter, back-off and a "being blocked" alert
+- [x] Fake provider + end-to-end tests; Dockerfile + compose for the NAS
+- [ ] **Recon** on a home connection (`tools/recon_bms.py`) → fixtures
+- [ ] BookMyShow adapter: showtimes + seat layout parsing against fixtures
+- [ ] First live run on the NAS
+- [ ] Telegram commands (`/watch`, `/list`, `/stop`, `/seats`)
+- [ ] District adapter
