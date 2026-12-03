@@ -17,9 +17,28 @@ Status: **planning**. Nothing is built yet. Open questions are at the bottom.
 | C | **Show availability changed** | "7:00 PM show went SOLD OUT → AVAILABLE" | Showtime list carries a status per show (available / filling fast / sold out) | Low |
 | D | **Seats unblocked / freed** | "2 adjacent RECLINER seats in rows J–L just opened" | Fetch the **seat layout** for a specific show and diff seat states | Higher: one request per watched show |
 
-A to C come from the showtimes listing. D needs the per-show seat map. That's
-the "theatre unblocked seats / someone cancelled" case, and it's the reason
-most people build these trackers.
+| E | **Screen-specific show released** | "AMB Cinemas **Screen 1 (IMAX/Dolby)** just opened shows for Fri 18 Dec" | Same showtimes listing, filtered by venue **and screen/audi name** and format | Low |
+| F | **Specific seat(s) free** | "**H12 + H13** at Prasads Large Screen, 7 PM Sat, are available" | Seat map for the show, check the exact seat IDs (row + number) | Higher: one request per watched show |
+| G | **Favourite seats across shows** | "Your seats H12–H13 on IMAX screen are free in **any** show 18–21 Dec" | E + F combined: when a new show appears on that screen, start checking its seat map for those seats | Grows with the number of shows |
+
+A to C and E come from the showtimes listing. D, F and G need the per-show
+seat map. D covers "the theatre unblocked seats / someone cancelled", F and G
+"I want *my* seats on *that* screen". Together they're why most people build
+these trackers.
+
+**Notes on seat- and screen-level watches:**
+- A **screen** (audi) belongs to a venue, and each show carries its screen
+  name. Screen names aren't fully consistent ("AUDI 1", "Screen 1 - IMAX"), so
+  watches match on venue + a screen alias list, fixed once per theatre.
+- Seat IDs (row letter + number) are stable for a given screen layout, so a
+  "favourite seats" watch can be saved once per screen and reused for every show.
+- Picking seats: the bot sends the seat map as an image or grid
+  (`/seats <show>`) and you reply with `H12 H13`. Alternatively, paste them in config.
+- Seat states we'll distinguish: available / sold / blocked (held by the
+  theatre) / temporarily held (someone in checkout). "Held" seats often come
+  back within ~10 min when a payment fails, so these get a lower-priority alert.
+- Options per watch: `all` (alert only when every listed seat is free) or
+  `any`, plus a fallback "or any N adjacent seats in rows G–J".
 
 ## 2. Recon findings (3 Dec 2026, from this cloud container)
 
@@ -111,7 +130,8 @@ class Provider(Protocol):
 |-------|-------------|-----------|
 | **0. Recon spike** (~1 session, needs your home machine) | From a residential IP, capture the BMS calls in DevTools: city/region codes, event search, showtimes-by-event, seat-layout. Save sample JSON fixtures. Check whether plain `httpx` works or Playwright is needed. | We can fetch showtimes and one seat map from a script |
 | **1. MVP: alerts A + B + C** | CLI and `config.yaml` watches, SQLite state, diff engine, Telegram alerts with a booking link, Dockerfile | You get a Telegram ping when a show you watch is added or flips from sold out to available |
-| **2. Seat-level alerts (D)** | Seat-map diffing with filters: category (Recliner/Gold…), min N adjacent seats, preferred rows, max price | You get "2 adjacent recliners freed in row K" |
+| **1b. Screen filter (E)** | Venue + screen alias matching on showtimes | You get "IMAX screen opened Friday shows" |
+| **2. Seat-level alerts (D, F, G)** | Seat-map parsing and diffing; exact-seat watches (`all`/`any`); favourite seats saved per screen and applied to new shows automatically; category / adjacency / row / price filters | You get "H12+H13 free on IMAX, 7 PM Sat" |
 | **3. Bot control + polish** | `/watch`, `/list`, `/stop`, `/snooze` via Telegram; health heartbeat; auto-expire past shows | No more editing YAML by hand |
 | **4. District adapter** | `DistrictAdapter` using the same interface; can run on GCP | Same alerts for District |
 | **5. (Optional)** | Small web dashboard, multi-city, event (non-movie) support | – |
@@ -163,6 +183,17 @@ watches:
     show_url: "https://in.bookmyshow.com/…"   # a specific show
     alerts: [seats]
     seats: { category: RECLINER, min_adjacent: 2 }
+  - name: "My IMAX seats, opening weekend"
+    provider: bookmyshow
+    movie: "Movie X"
+    venue: "AMB Cinemas"
+    screens: ["Screen 1", "AUDI 1", "IMAX"]   # aliases for the same screen
+    dates: [2026-12-18, 2026-12-21]           # range
+    alerts: [screen_show_released, specific_seats]
+    seats:
+      exact: [H12, H13]
+      match: all                               # or: any
+      fallback: { min_adjacent: 2, rows: [G, H, J] }
 ```
 
 ## 7. Open questions (need your answers)
