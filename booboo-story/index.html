@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boo-Boo's Adventures</title>
+<meta name="claude:search" content="An animated picture-book retelling of the first two chapters of Boo-Boo's Adventures, about a friendly little ghost who lives on a giant banyan tree. Readers step through sixteen animated scenes with narration, play/pause, and an optional read-aloud voice. Night-forest storybook look with floating cartoon ghosts, a train-shaped birthday cake and a magic midnight bake.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14123a;--ink:#f6f2ff;--soft:#c9c2ef;--gold:#ffd23f;--red:#e8384f;--leaf:#4cb35a;--panel:#211d55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:6px 2px 14px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Fredoka,sans-serif;margin:0;color:var(--gold)}
+header p{margin:0;color:var(--soft);font-size:14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#0c0b26;box-shadow:0 20px 60px #0008;aspect-ratio:16/9}
+.stage svg{display:block;width:100%;height:100%}
+.bar{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0;transition:width .2s linear}
+.tale{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:18px 4px 6px;min-height:150px}
+.chap{font:600 15px Fredoka,sans-serif;color:var(--gold)}
+.tale h2{font:600 clamp(22px,3.4vw,30px)/1.15 Fredoka,sans-serif;margin:0}
+.tale p{margin:0;max-width:68ch;font-size:18px}
+.tale .moral{color:var(--gold)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px}
+button{font:600 16px Fredoka,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid #4a4390;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:#241a00;border-color:var(--gold)}
+button[aria-pressed=true]{background:#3a2f8f;border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+.dots button{min-height:0;width:14px;height:14px;padding:0;border-width:0;background:#4a4390}
+.dots button.on{background:var(--gold)}
+.dots button.c2{border-radius:3px}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+/* svg motion */
+svg g{transform-box:fill-box;transform-origin:center}
+.float{animation:float 3.2s ease-in-out infinite}
+.float2{animation:float 2.6s ease-in-out .7s infinite}
+.bob{animation:bob 2s ease-in-out infinite}
+.wig{animation:wig .5s ease-in-out infinite}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
+.tw{animation:tw 2.4s ease-in-out infinite}
+.flap{animation:flap .35s ease-in-out infinite}
+.drift{animation:drift 9s linear infinite}
+.rise{animation:rise 3s ease-out infinite}
+.spin{animation:spin 6s linear infinite}
+.chew{animation:chew .3s ease-in-out infinite}
+.swing{animation:swing 2.2s ease-in-out infinite;transform-origin:50% 0}
+.in-l{animation:inl 1.4s cubic-bezier(.2,.8,.3,1) both}
+.in-r{animation:inr 1.4s cubic-bezier(.2,.8,.3,1) both}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.fade{animation:fade 1s ease both}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes wig{50%{transform:rotate(-8deg)}}
+@keyframes sway{50%{transform:rotate(1.5deg)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes flap{50%{transform:scaleY(.4)}}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(900px)}}
+@keyframes rise{from{transform:translateY(10px);opacity:0}30%{opacity:1}to{transform:translateY(-50px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes chew{50%{transform:scale(1.08,.92)}}
+@keyframes swing{50%{transform:rotate(10deg)}}
+@keyframes inl{from{transform:translateX(-500px);opacity:0}}
+@keyframes inr{from{transform:translateX(500px);opacity:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Boo-Boo's Adventures</h1><p>An animated retelling of Chapters One and Two of the book by Tanushree Podder</p></header>
+<div class="stage" id="stage"><div class="bar" id="bar"></div></div>
+<section class="tale" aria-live="polite">
+<div class="chap" id="chap"></div>
+<h2 id="ttl"></h2>
+<p id="txt"></p>
+</section>
+<div class="ctl">
+<button id="prev" aria-label="Previous scene">◀ Back</button>
+<button id="play" class="main">▶ Play story</button>
+<button id="next" aria-label="Next scene">Next ▶</button>
+<button id="voice" aria-pressed="false">Read aloud</button>
+<div class="dots" id="dots"></div>
+</div>
+<p class="note">A short retelling in new words and new pictures, made for reading along with the book. Use the arrow keys or the buttons to move between scenes.</p>
+</main>
+<script>
+{
+/* ---------- drawing kit ---------- */
+const INK='#2a2340';
+const G=(x,y,s,inner,loop='',entry='',delay=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${entry}" style="animation-delay:${delay}s"><g class="${loop}">${inner}</g></g></g>`;
+const BODY='M-40,10 C-40,-58 40,-58 40,10 L40,44 Q33,54 26,44 Q19,54 13,44 Q6,54 0,44 Q-6,54 -13,44 Q-19,54 -26,44 Q-33,54 -40,44 Z';
+
+function ghost(o={}){
+  const c=o.c||'#fbfbff',m=o.mood||'happy';
+  const closed=`<path d="M-20,-8 q6,6 12,0 M8,-8 q6,6 12,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const open=`<ellipse cx="-14" cy="-8" rx="5" ry="7" fill="${INK}"/><ellipse cx="14" cy="-8" rx="5" ry="7" fill="${INK}"/><circle cx="-12" cy="-11" r="2" fill="#fff"/><circle cx="16" cy="-11" r="2" fill="#fff"/>`;
+  const eyes=(m==='bliss'||m==='sleep')?closed:open;
+  const mouths={happy:`<path d="M-9,6 q9,10 18,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    big:`<path d="M-11,5 q11,16 22,0z" fill="${INK}"/><path d="M-5,12 q5,4 10,0" fill="#ff7b93"/>`,
+    sad:`<path d="M-8,13 q8,-8 16,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    wow:`<ellipse cx="0" cy="10" rx="5" ry="7" fill="${INK}"/>`,
+    stern:`<path d="M-8,9 h16" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`,
+    sly:`<path d="M-10,6 q12,8 18,-3" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    bliss:`<path d="M-9,6 q9,10 18,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M6,10 q2,10 -1,14" stroke="#8fd3ff" stroke-width="3" fill="none"/>`,
+    chew:`<ellipse cx="0" cy="9" rx="8" ry="4" fill="${INK}"/>`,
+    sleep:`<path d="M-6,9 h12" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`};
+  let s=`<g class="ghost" filter="url(#glow)">`;
+  s+=`<ellipse cx="-42" cy="14" rx="10" ry="7" fill="${c}"/><ellipse cx="42" cy="14" rx="10" ry="7" fill="${c}"/>`;
+  s+=`<path d="${BODY}" fill="${c}"/>`;
+  if(o.tummy) s+=`<ellipse cx="0" cy="28" rx="34" ry="22" fill="${c}"/><path d="M-12,30 q4,-4 8,0 q4,4 8,0" stroke="#d9d4ef" stroke-width="2" fill="none"/>`;
+  if(o.beard) s+=`<path d="M-20,14 Q0,50 20,14 Q0,22 -20,14Z" fill="#dcd8ee"/>`;
+  s+=eyes+(mouths[m]||mouths.happy);
+  s+=`<ellipse cx="-25" cy="4" rx="6" ry="4" fill="#ff9fb4" opacity=".75"/><ellipse cx="25" cy="4" rx="6" ry="4" fill="#ff9fb4" opacity=".75"/>`;
+  if(o.glasses) s+=`<g fill="none" stroke="#8a5a2b" stroke-width="3"><circle cx="-14" cy="-8" r="11"/><circle cx="14" cy="-8" r="11"/><path d="M-3,-9 h6"/></g>`;
+  if(o.shoes) s+=`<ellipse cx="-15" cy="52" rx="11" ry="6" fill="#ffd23f"/><ellipse cx="15" cy="52" rx="11" ry="6" fill="#ffd23f"/>`;
+  if(o.hat) s+=`<g transform="translate(0,-36)"><ellipse cx="0" cy="2" rx="36" ry="8" fill="#3f9b4a"/><path d="M-21,2 Q-22,-28 0,-28 Q22,-28 21,2Z" fill="#4cb35a"/><rect x="-21" y="-8" width="42" height="8" fill="#ffd23f"/><path d="M-30,-4 l-12,-9 v18z M-30,-4 l12,-9 v18z" fill="#ffd23f" transform="translate(52,0) scale(.7)"/><circle cx="-12" cy="-12" r="7" fill="#e8384f"/><circle cx="-12" cy="-12" r="2.6" fill="#ffd23f"/></g>`;
+  if(o.bun) s+=`<circle cx="0" cy="-46" r="12" fill="${c}"/><circle cx="10" cy="-50" r="6" fill="${o.bun}"/>`;
+  if(o.cap) s+=`<g transform="translate(0,-34)"><path d="M-26,2 Q-26,-22 0,-22 Q26,-22 26,2Z" fill="#2f7de1"/><rect x="18" y="-4" width="26" height="7" rx="3" fill="#2f7de1"/></g>`;
+  if(o.shawl) s+=`<path d="M-38,14 Q0,40 38,14 L40,26 Q0,52 -40,26Z" fill="${o.shawl}"/>`;
+  if(o.tag) s+=`<text x="0" y="-60" text-anchor="middle" font-family="Fredoka" font-size="${o.ts||18}" fill="#ffd23f">${o.tag}</text>`;
+  return s+'</g>';
+}
+const booboo=(m='happy',x={})=>ghost({hat:1,shoes:1,mood:m,...x});
+const mother=(m='happy',x={})=>ghost({c:'#f2eefe',bun:'#ff7fa8',mood:m,...x});
+const ggpa=(m='stern')=>ghost({c:'#e8e5f5',glasses:1,beard:1,mood:m});
+const ggma=()=>ghost({c:'#eeeafa',bun:'#b9a6ff',shawl:'#9b7be0',mood:'happy'});
+const tooktik=(m='sly')=>ghost({c:'#e9f2ff',cap:1,mood:m});
+
+function person(o={}){
+  const sk=o.skin||'#c98a5e',hr=o.hair||'#2b1a12',dr=o.dress||'#d6457a';
+  let s=`<path d="M-30,0 L-22,-80 Q0,-92 22,-80 L30,0Z" fill="${dr}"/>`;
+  s+=`<path d="M-22,-74 L-38,-30" stroke="${sk}" stroke-width="9" stroke-linecap="round"/><path d="M22,-74 L${o.reach?'46,-60':'36,-30'}" stroke="${sk}" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<circle cx="0" cy="-108" r="22" fill="${sk}"/>`;
+  s+=o.long?`<path d="M-24,-108 Q-26,-136 0,-134 Q26,-136 24,-108 L26,-80 L16,-86 L16,-112 Q0,-122 -16,-112 L-16,-86 L-26,-80Z" fill="${hr}"/>`:`<path d="M-22,-110 Q-22,-134 0,-132 Q22,-134 22,-110 Q10,-122 -22,-110Z" fill="${hr}"/>`;
+  s+=`<circle cx="-8" cy="-108" r="2.8" fill="${INK}"/><circle cx="8" cy="-108" r="2.8" fill="${INK}"/><path d="M-6,-98 q6,6 12,0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  if(o.party) s+=`<path d="M-12,-128 L0,-162 L12,-128Z" fill="${o.party}"/><circle cx="0" cy="-163" r="4" fill="#fff"/>`;
+  return s;
+}
+
+function cake(o={}){
+  const r=o.alt?'#f2643a':'#e23a3a', r2=o.alt?'#d34e28':'#c92b2b';
+  let s=`<ellipse cx="0" cy="44" rx="130" ry="14" fill="#e8e4f7"/>`;
+  s+=`<rect x="-80" y="-36" width="110" height="62" rx="12" fill="${r}"/>`;
+  s+=`<rect x="22" y="-78" width="62" height="104" rx="8" fill="${r2}"/><rect x="34" y="-66" width="36" height="26" rx="4" fill="#ffe7a8"/>`;
+  if(!o.alt) s+=`<rect x="-46" y="-74" width="20" height="40" fill="#7a3b1e"/><rect x="-52" y="-82" width="32" height="10" rx="4" fill="#5c2a12"/>`;
+  else s+=`<path d="M-80,-36 q20,-16 40,0 q20,-16 40,0 q20,-16 30,0" fill="#fff6e8"/>`;
+  s+=`<circle cx="-80" cy="-6" r="34" fill="${o.alt?'#ff7a4f':'#f04848'}"/>`;
+  s+=`<circle cx="-92" cy="-14" r="5" fill="${INK}"/><circle cx="-68" cy="-14" r="5" fill="${INK}"/><circle cx="-80" cy="-4" r="4" fill="#ffb2a6"/><path d="M-92,6 q12,12 24,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  [-62,-14,50].forEach(x=>s+=`<circle cx="${x}" cy="28" r="17" fill="#f6e6c4" stroke="#b88a4a" stroke-width="4"/><circle cx="${x}" cy="28" r="5" fill="#b88a4a"/>`);
+  const dots=o.alt?[[-40,-20,'#ffd23f'],[-10,-10,'#7ad7ff'],[10,-22,'#ff8fd1'],[-25,5,'#9cf07a'],[40,-20,'#ffd23f'],[60,0,'#7ad7ff']]:[[-40,-20,'#5a2d12'],[-10,-10,'#5a2d12'],[10,-22,'#5a2d12'],[-25,5,'#5a2d12'],[48,-10,'#5a2d12'],[66,6,'#5a2d12']];
+  dots.forEach(([x,y,c])=>s+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`);
+  if(o.candles) [[-30,-36],[0,-36]].forEach(([x,y])=>s+=`<rect x="${x-3}" y="${y-22}" width="6" height="22" fill="#7ad7ff"/><ellipse class="wig" cx="${x}" cy="${y-28}" rx="4" ry="7" fill="#ffd23f"/>`);
+  return s;
+}
+
+const stars=(n=40,seed=7)=>{let s='',a=seed;for(let i=0;i<n;i++){a=(a*9301+49297)%233280;const x=a/233280*800;a=(a*9301+49297)%233280;const y=a/233280*200;s+=`<circle class="tw" style="animation-delay:${(i%7)*.35}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i%5?1.4:2.4}" fill="#fff7d6"/>`;}return s;};
+const moon=(x=680,y=80)=>`<circle cx="${x}" cy="${y}" r="58" fill="#fff3c4" opacity=".12"/><circle cx="${x}" cy="${y}" r="38" fill="#fff3c4"/><circle cx="${x+12}" cy="${y-8}" r="7" fill="#f0e2a8"/><circle cx="${x-12}" cy="${y+12}" r="5" fill="#f0e2a8"/>`;
+const flies=(n=10)=>{let s='';for(let i=0;i<n;i++)s+=`<circle class="tw" style="animation-delay:${i*.3}s" cx="${40+i*76}" cy="${300+(i*53)%110}" r="3" fill="#e7ff8a"/>`;return s;};
+const pine=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="20" fill="#2a1d14"/><path d="M0,-150 L45,-60 L25,-60 L60,-10 L-60,-10 L-25,-60 L-45,-60Z" fill="${c}"/></g>`;
+const roundTree=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-60" width="16" height="60" fill="#2a1d14"/><circle cx="0" cy="-90" r="50" fill="${c}"/><circle cx="-30" cy="-70" r="34" fill="${c}"/><circle cx="32" cy="-68" r="34" fill="${c}"/></g>`;
+const defs=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0c33"/><stop offset="1" stop-color="#2b2a6e"/></linearGradient><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a7a"/><stop offset=".7" stop-color="#e0718a"/><stop offset="1" stop-color="#ffb36b"/></linearGradient><radialGradient id="warm"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f5b860"/></radialGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#cfe2ff" flood-opacity=".7"/></filter></defs>`;
+
+function forest(m=[680,80]){
+  let s=`<rect width="800" height="450" fill="url(#sky)"/>${stars()}${moon(...m)}`;
+  [[40,360,1.1],[150,370,.9],[260,350,1.2],[560,360,1],[660,355,1.3],[770,370,.9]].forEach(([x,y,k])=>s+=pine(x,y,k,'#163a37'));
+  s+=`<rect y="360" width="800" height="90" fill="#123227"/>`;
+  [[90,420,1],[720,430,1.1],[400,440,.8]].forEach(([x,y,k])=>s+=roundTree(x,y,k,'#1d4d3c'));
+  return s+flies();
+}
+function banyan(){
+  let s=`<rect width="800" height="450" fill="url(#sky)"/>${stars(30,3)}${moon(90,70)}`;
+  [[30,360,1],[770,360,1.1]].forEach(([x,y,k])=>s+=pine(x,y,k,'#163a37'));
+  s+=`<rect y="370" width="800" height="80" fill="#123227"/>`;
+  s+=`<g class="sway"><path d="M350,420 C360,300 340,240 300,200 L330,190 C380,230 390,170 400,150 C410,170 420,230 470,190 L500,200 C460,240 440,300 450,420Z" fill="#5a3b26"/>`;
+  [[400,120,130],[270,150,95],[530,150,95],[200,190,70],[600,190,70],[330,95,80],[470,95,80]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#22603f"/>`);
+  [[400,110,90],[290,140,60],[510,140,60],[360,80,50],[450,80,50]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#2b7a4f" opacity=".8"/>`);
+  [170,215,250,560,590,630].forEach((x,i)=>s+=`<path d="M${x},${200+(i%2)*15} C${x+5},280 ${x-5},330 ${x+2},${380+(i%3)*10}" stroke="#4a301e" stroke-width="5" fill="none"/>`);
+  s+=`<path d="M240,240 Q320,225 360,250 M560,240 Q480,225 440,250" stroke="#5a3b26" stroke-width="14" fill="none" stroke-linecap="round"/></g>`;
+  return s+flies(8);
+}
+const bird=(x,y,c='#ffd23f',d=0)=>`<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${d}s"><ellipse cx="0" cy="0" rx="12" ry="9" fill="${c}"/><circle cx="9" cy="-6" r="6" fill="${c}"/><path d="M14,-6 l7,2 -7,2z" fill="#ff8a2b"/><circle cx="10" cy="-7" r="1.5" fill="${INK}"/><g class="flap"><path d="M-4,-2 q-8,-14 -16,-4z" fill="#fff6" /></g></g></g>`;
+const flyBird=(y,d,c)=>`<g transform="translate(0 ${y})"><g class="drift" style="animation-delay:${d}s">${bird(0,0,c)}</g></g>`;
+const squirrel=(x,y,d=0)=>`<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${d}s"><path d="M-6,0 q-26,-4 -18,-30 q14,6 8,24z" fill="#c47a3c"/><ellipse cx="0" cy="0" rx="10" ry="12" fill="#d98b48"/><circle cx="4" cy="-14" r="8" fill="#d98b48"/><circle cx="7" cy="-16" r="1.6" fill="${INK}"/><path d="M0,-22 l2,-6 3,6z" fill="#d98b48"/></g></g>`;
+const monkey=(x,y)=>`<g transform="translate(${x} ${y})"><g class="swing"><path d="M0,0 v30" stroke="#7a4b2a" stroke-width="5"/><circle cx="0" cy="44" r="14" fill="#8a5a33"/><ellipse cx="0" cy="48" rx="9" ry="7" fill="#e7c49a"/><circle cx="-4" cy="42" r="2" fill="${INK}"/><circle cx="4" cy="42" r="2" fill="${INK}"/><ellipse cx="0" cy="72" rx="12" ry="15" fill="#8a5a33"/><path d="M10,80 q20,10 10,30" stroke="#8a5a33" stroke-width="4" fill="none"/></g></g>`;
+const notes=(x,y)=>[0,1,2].map(i=>`<g transform="translate(${x+i*18} ${y})"><g class="rise" style="animation-delay:${i*.9}s"><text font-size="26" fill="#ffd23f" font-family="Fredoka">${i%2?'♫':'♪'}</text></g></g>`).join('');
+const sparkle=(x,y,d=0,c='#ffd23f')=>`<g transform="translate(${x} ${y})"><g class="tw" style="animation-delay:${d}s"><g class="spin"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3Z" fill="${c}"/></g></g></g>`;
+const sparkles=(pts,c)=>pts.map(([x,y],i)=>sparkle(x,y,i*.25,c)).join('');
+
+function bubble(x,y,text,o={}){
+  const fs=o.fs||19,w=Math.max(70,text.length*fs*.52+32),h=fs+26,tx=o.tail==='r'?w-30:30;
+  const fill=o.think?'#e9e4ff':'#ffffff';
+  return `<g transform="translate(${x} ${y})"><g class="pop" style="animation-delay:${o.d||0}s;transform-origin:${tx}px ${h}px"><rect x="0" y="0" width="${w}" height="${h}" rx="${h/2}" fill="${fill}"/>${o.think?`<circle cx="${tx}" cy="${h+10}" r="7" fill="${fill}"/><circle cx="${tx-8}" cy="${h+24}" r="4" fill="${fill}"/>`:`<path d="M${tx-8},${h-2} L${tx},${h+16} L${tx+10},${h-2}Z" fill="${fill}"/>`}<text x="${w/2}" y="${h/2+fs*.36}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${fs}" fill="${INK}">${text}</text></g></g>`;
+}
+const big=(x,y,t,c='#ffd23f',fs=40,d=0)=>`<g transform="translate(${x} ${y})"><g class="pop" style="animation-delay:${d}s"><text text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${fs}" fill="${c}" stroke="#14123a" stroke-width="6" paint-order="stroke">${t}</text></g></g>`;
+
+function town(){
+  let s=`<rect width="800" height="450" fill="url(#dusk)"/>${stars(18,11)}`;
+  s+=`<path d="M0,300 Q200,270 400,300 T800,290 V450 H0Z" fill="#3c2c6a"/>`;
+  [[40,250,90,'#7a4fa0'],[150,230,80,'#5c64b4'],[460,240,100,'#6a4fa0'],[590,220,90,'#7d5aa6'],[700,250,80,'#5c64b4']].forEach(([x,y,w,c])=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${380-y}" fill="${c}"/><path d="M${x-8},${y} L${x+w/2},${y-40} L${x+w+8},${y}Z" fill="#3a2556"/><rect x="${x+14}" y="${y+24}" width="18" height="22" fill="#ffd77a"/><rect x="${x+w-32}" y="${y+24}" width="18" height="22" fill="#ffd77a"/>`;});
+  s+=`<rect x="260" y="230" width="170" height="150" fill="#b24a5a"/><path d="M248,230 L345,165 L442,230Z" fill="#6b2335"/><rect x="380" y="180" width="22" height="40" fill="#6b2335"/><rect x="282" y="262" width="58" height="52" fill="url(#warm)"/><path d="M311,262 v52 M282,288 h58" stroke="#6b2335" stroke-width="4"/><rect x="365" y="300" width="40" height="80" fill="#5a1d2b"/>`;
+  s+=`<rect y="380" width="800" height="70" fill="#2a2250"/>`;
+  return s;
+}
+const smell=(x,y,n=3)=>Array.from({length:n},(_,i)=>`<g transform="translate(${x+i*22} ${y})"><g class="rise" style="animation-delay:${i*.6}s"><path d="M0,0 q-10,-14 0,-28 q10,-14 0,-28" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/></g></g>`).join('');
+
+function kitchen(dark){
+  let s=`<rect width="800" height="450" fill="${dark?'#1e2350':'#f4c98a'}"/>`;
+  s+=`<rect y="0" width="800" height="250" fill="${dark?'#262b62':'#f7d9a4'}"/>`;
+  for(let i=0;i<10;i++) s+=`<rect x="${i*80+4}" y="250" width="72" height="20" fill="${dark?'#2e3470':'#e8b878'}"/>`;
+  s+=`<rect x="80" y="40" width="160" height="110" rx="6" fill="${dark?'#141844':'#8fd0ff'}" stroke="${dark?'#3a3f80':'#fff'}" stroke-width="10"/>`;
+  if(dark) s+=moon(160,90).replace(/r="58"/,'r="40"');
+  s+=`<rect x="540" y="60" width="200" height="80" rx="8" fill="${dark?'#2e3470':'#d98c5f'}"/>`;
+  s+=`<rect x="120" y="330" width="560" height="30" rx="8" fill="${dark?'#3a2f5c':'#9a5a32'}"/><rect x="150" y="358" width="20" height="92" fill="${dark?'#2c2348':'#7a4422'}"/><rect x="630" y="358" width="20" height="92" fill="${dark?'#2c2348':'#7a4422'}"/>`;
+  if(dark) s+=`<path d="M80,150 L260,150 L520,330 L180,330Z" fill="#fff3c4" opacity=".08"/>`;
+  return s;
+}
+function windowFrame(){
+  return `<path fill-rule="evenodd" d="M0,0 H800 V450 H0Z M60,30 H740 V420 H60Z" fill="#2a1f45"/><rect x="60" y="30" width="680" height="390" fill="none" stroke="#6b4a3a" stroke-width="18"/><rect x="40" y="420" width="720" height="26" fill="#7a5442"/>`;
+}
+function homeTree(night){
+  let s=`<rect width="800" height="450" fill="#3a2a4a"/>`;
+  s+=`<path d="M0,0 H800 V450 H0Z" fill="#5a3b2e"/>`;
+  for(let i=0;i<7;i++) s+=`<path d="M${i*120},0 q30,225 0,450" stroke="#4a2f24" stroke-width="6" fill="none"/>`;
+  s+=`<circle cx="640" cy="120" r="70" fill="${night?'#141844':'#9fd7ff'}" stroke="#7a5442" stroke-width="12"/>`;
+  if(night) s+=`<circle cx="660" cy="100" r="18" fill="#fff3c4"/>`+stars(6,5).replace(/cx="(\d+)"/g,(m,a)=>`cx="${600+(+a%80)}"`).replace(/cy="(\d+)"/g,(m,a)=>`cy="${80+(+a%80)}"`);
+  s+=`<path d="M560,380 q0,-30 40,-30 h120 q40,0 40,30 v40 h-200z" fill="#b48ad6"/><rect x="560" y="410" width="200" height="16" fill="#7a5442"/>`;
+  s+=`<rect x="0" y="400" width="800" height="50" fill="#3d281f"/><rect x="60" y="300" width="200" height="20" rx="6" fill="#8a5a3a"/><rect x="80" y="318" width="14" height="90" fill="#6a4430"/><rect x="226" y="318" width="14" height="90" fill="#6a4430"/>`;
+  return s;
+}
+const brownies=(x,y,steam=true)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="10" rx="70" ry="14" fill="#f2eefe"/>${[[-40,-6],[-8,-8],[24,-6],[-24,-26],[8,-26]].map(([a,b])=>`<rect x="${a}" y="${b}" width="30" height="20" rx="4" fill="#6b3a1e"/><rect x="${a}" y="${b}" width="30" height="6" rx="3" fill="#8b4f2a"/>`).join('')}${steam?smell(-24,-36,3):''}</g>`;
+const balloon=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g class="float" style="animation-delay:${d}s"><ellipse cx="0" cy="0" rx="22" ry="28" fill="${c}"/><path d="M0,28 q6,30 -4,70" stroke="#fff8" fill="none" stroke-width="2"/><ellipse cx="-8" cy="-10" rx="5" ry="8" fill="#fff6"/></g></g>`;
+const confetti=n=>Array.from({length:n},(_,i)=>`<rect class="tw" style="animation-delay:${(i%9)*.2}s" x="${(i*61)%800}" y="${(i*37)%200}" width="8" height="12" fill="${['#ffd23f','#e8384f','#7ad7ff','#9cf07a','#ff8fd1'][i%5]}" transform="rotate(${i*23} ${(i*61)%800} ${(i*37)%200})"/>`).join('');
+const egg=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="pop" style="animation-delay:${d}s"><g class="float2"><ellipse rx="14" ry="18" fill="#fff4e0" stroke="#e9d4b0" stroke-width="2"/></g></g></g>`;
+const sack=(x,y,t,c,d)=>`<g transform="translate(${x} ${y})"><g class="pop" style="animation-delay:${d}s"><g class="float"><path d="M-26,30 Q-32,-20 -16,-30 L16,-30 Q32,-20 26,30Z" fill="${c}"/><text y="10" text-anchor="middle" font-family="Fredoka" font-size="14" fill="${INK}">${t}</text></g></g></g>`;
+const svg=inner=>`<svg viewBox="0 0 800 450" role="img" xmlns="http://www.w3.org/2000/svg">${defs}${inner}</svg>`;
+
+/* ---------- the story ---------- */
+const C1='Chapter One · A Meeting in the Forest',C2='Chapter Two · Boo-Boo Gets Greedy';
+const S=[
+{ch:'Welcome',t:'Meet Boo-Boo',x:'Deep in a dark, whispery forest lives a little ghost who is not scary at all. Her name is Boo-Boo, and she is about to have two big adventures.',
+ a:()=>forest([90,70])+big(430,90,"Boo-Boo's Adventures",'#ffd23f',50)+G(400,270,1.6,booboo('big'),'float','pop',.3)+sparkles([[300,200],[500,210],[340,330],[470,320]])},
+
+{ch:C1,t:'The giant banyan tree',x:'In the middle of Kapukapi forest stands a banyan tree more than five hundred years old. Its leaves are so thick that sunshine never reaches the ground. Birds sing in its branches, squirrels scurry up its trunk, and monkeys swing from its hanging roots.',
+ a:()=>banyan()+bird(300,205,'#ffd23f',0)+bird(470,180,'#7ad7ff',.4)+bird(560,236,'#ff8fd1',.8)+squirrel(380,330)+squirrel(460,300,.5)+monkey(215,205)+flyBird(60,0,'#ffd23f')+flyBird(110,3,'#9cf07a')},
+
+{ch:C1,t:'A very big ghost family',x:"Boo-Boo lives on the tree with more than two hundred ghosts: great-grandparents, uncles, aunts and lots of cousins. There are so many that she gives the cousins numbers instead of names. The trouble is, she can only count up to seventy!",
+ a:()=>banyan()+[[250,215,'1'],[320,150,'12'],[420,120,'33'],[520,150,'55'],[560,220,'69'],[455,215,'70'],[350,215,'???']].map(([x,y,n],i)=>G(x,y,.42,ghost({mood:i%3?'happy':'big',tag:n,ts:36}),i%2?'float':'float2','pop',i*.25)).join('')+G(170,340,1,booboo('big'),'bob','in-l')+notes(205,260)+bubble(560,300,'…71? 72?',{d:2})},
+
+{ch:C1,t:'News from Cousin Number 55',x:"One morning Cousin Number 55 floats in with news: GGPa, the great-grandpa ghost, has called a meeting of the whole family. Mother ties a ribbon in Boo-Boo's hair and reminds her to be polite and kind to everyone, even Took-Tik, the cousin who loves to play pranks.",
+ a:()=>homeTree()+G(160,280,1,ghost({mood:'wow',tag:'No. 55'}),'float','in-l')+bubble(60,120,'GGPa has called a meeting!',{d:.8})+G(470,280,1,booboo('happy'),'float2')+G(590,270,1.1,mother('happy'),'float')+bubble(440,110,'Be nice to everyone!',{d:2.2,tail:'r'})+G(720,390,.7,tooktik(),'bob','in-r',3)+bubble(560,330,'Even Took-Tik?',{d:3.6,fs:17})},
+
+{ch:C1,t:'Everyone gathers',x:'The ghosts gather at the great tree trunk in their best clothes. Some sit on the branches and some on the ground. Even Took-Tik sits still. At last GGPa and GGMa arrive. GGPa looks around with stern eyes and booms, "Good morning!"',
+ a:()=>banyan()+G(360,215,.85,ggpa(),'float','pop',.3)+G(450,215,.8,ggma(),'float2','pop',.5)+[[120,390],[200,400],[280,395],[520,395],[600,400],[680,390],[240,235],[565,235]].map(([x,y],i)=>G(x,y,.5,ghost({mood:i%2?'happy':'wow'}),i%2?'float':'float2','fade',i*.15)).join('')+G(740,395,.5,booboo(),'float','fade',1.2)+G(60,395,.45,tooktik('stern'),'float2','fade',1.3)+bubble(300,70,'GOOD MORNING!',{fs:24,d:1.6})+bubble(590,290,'Good morning!',{d:2.6,fs:16})},
+
+{ch:C1,t:'A brave question',x:"GGPa explains that some naughty ghosts have given the family a bad name. Humans are frightened and stay away. He wants to show them that ghosts can be good and helpful. Boo-Boo jumps up: \"How can we be good and helpful?\" \"Shhh!\" whispers Mother.",
+ a:()=>banyan()+G(360,215,.85,ggpa(),'float')+G(450,215,.8,ggma(),'float2')+bubble(70,60,'Humans are afraid of us…',{d:.4})+G(600,350,1,booboo('wow'),'float','pop',1.5)+bubble(440,230,'How can we help?',{d:1.9,tail:'r'})+G(710,380,.9,mother('wow'),'wig','',0)+bubble(660,300,'Shhh!',{d:3,fs:18})},
+
+{ch:C1,t:'GGPa’s answer',x:"\"What a wonderful question!\" says GGPa, peering through his thick glasses. He calls Boo-Boo to sit beside him and tells everyone the secret: do good deeds, be kind, and stop scaring people. Then humans will stop being afraid, and children may even come to play under the banyan tree.",
+ a:()=>banyan()+G(330,215,.95,ggpa('happy'),'float')+G(440,225,.75,booboo('big'),'float2','in-r')+bubble(470,120,'Do good deeds. Be kind!',{d:1})+sparkles([[400,170],[480,180],[300,160]],'#ff8fd1')+bubble(60,250,'Children playing under our tree!',{think:1,d:2.4,fs:16})+G(110,400,.35,person({dress:'#ffd23f',party:''}),'bob','fade',2.8)+G(180,400,.35,person({dress:'#7ad7ff',long:1}),'bob','fade',3)},
+
+{ch:C1,t:'The award and the brownie deal',x:'GGPa announces a meeting in four months. Whoever has made friends with humans and helped them will win an award. On the way home Boo-Boo declares she will beat Took-Tik and win it. Mother makes a deal: a brownie for every good deed!',
+ a:()=>forest()+G(330,290,1,booboo('big'),'float','in-l')+G(470,280,1.1,mother(),'float2','in-l',.2)+bubble(170,150,"I'm going to win the award!",{d:1.2})+bubble(440,170,'A brownie for each good deed!',{d:2.4})+brownies(640,410,true)+sparkles([[600,350],[690,345]])},
+
+{ch:C2,t:'Sniff! Sniff!',x:'Boo-Boo remembers GGPa’s words, but she is curious and playful too. One evening she floats to the little town at the edge of the forest. A delicious smell drifts from a house. Sniff! Sniff! "Someone is baking a cake!"',
+ a:()=>town()+smell(300,250,4)+G(560,170,1,booboo('bliss'),'float','in-r')+big(560,80,'Sniff! Sniff!','#fff',40,1)},
+
+{ch:C2,t:'The train-engine cake',x:'Through the kitchen window Boo-Boo sees a lady decorating a red cake shaped like a train engine, with a smiling face, a chimney, chocolate buttons and wheels made of cream biscuits. It is a secret surprise for Rohan’s birthday. Boo-Boo’s mouth waters.',
+ a:()=>kitchen()+G(400,300,1,cake(),'','pop',.4)+G(600,330,1,person({long:1,dress:'#d6457a',reach:1}),'','in-r')+bubble(470,90,"It's a surprise for Rohan!",{d:1.4,tail:'r'})+windowFrame()+G(110,120,.9,booboo('bliss'),'float','in-l',.6)},
+
+{ch:C2,t:'Just one tiny piece…',x:'When the house is dark and quiet, Boo-Boo slips into the kitchen and finds the cake. "Just one tiny piece," she tells herself. Then another. And another. And one last piece… until the whole train engine has vanished!',
+ a:()=>kitchen(true)+`<clipPath id="eat"><rect x="-140" y="-100" width="300" height="160"><animate attributeName="x" from="-140" to="160" begin="1s" dur="8s" fill="freeze"/></rect></clipPath>`+G(400,300,1,`<g clip-path="url(#eat)">${cake()}</g><ellipse cx="0" cy="44" rx="130" ry="14" fill="#e8e4f7"/>`)+G(240,250,1,booboo('chew'),'chew')+bubble(80,60,'Just one tiny piece…',{d:.5})+bubble(320,110,'…and another…',{d:3})+bubble(470,60,'…one last piece!',{d:5.5})+big(400,230,'Oh no! It’s all gone!','#ffd23f',36,9.2)},
+
+{ch:C2,t:'A terrible tummy ache',x:'Boo-Boo floats home slowly, her tummy groaning and rumbling. She tells Mother everything. Mother is upset, but first she gives Boo-Boo medicine and whispers a magic spell over her belly. Soon the ache melts away.',
+ a:()=>homeTree(true)+G(660,350,1,booboo('sad',{tummy:1}),'bob')+G(480,300,1.1,mother('happy'),'float','in-l')+sparkles([[600,380],[640,320],[700,340],[670,400],[620,410]],'#b9f0ff')+bubble(240,130,'Swishy-swashy, tummy-hush!',{d:1.2})+bubble(560,190,'I ate the whole cake…',{d:2.8,tail:'r',fs:16})},
+
+{ch:C2,t:'Midnight magic baking',x:'"Now we must set things right," says Mother. At Rohan’s house she conjures eggs, flour, sugar, cream and chocolate, and the two of them bake all night. The new train cake is finished just in time, though it looks quite different. Boo-Boo promises never to be greedy again.',
+ a:()=>kitchen(true)+egg(330,120,.2)+egg(380,90,.5)+egg(430,125,.8)+sack(560,110,'flour','#f6efe0',1)+sack(650,130,'sugar','#e3f0ff',1.3)+sparkles([[300,180],[480,160],[400,90],[620,200]])+G(400,300,1.05,cake({alt:1}),'','pop',2.4)+G(150,300,.9,mother(),'float')+G(660,310,.8,booboo('wow'),'float2')+bubble(470,220,'It looks different!',{d:3.4,fs:16})+bubble(40,190,'It will have to do.',{d:4.4,fs:16})},
+
+{ch:C2,t:'Rohan’s birthday party',x:'The next evening the house is full of balloons, ribbons, friends and even a magician. Rohan’s parents are puzzled by the changed cake, but Rohan squeals with joy: "It’s exactly the cake I dreamed about!" "Mothers always know," smiles his mother. Peeping through the window, Boo-Boo agrees.',
+ a:()=>kitchen()+confetti(40)+balloon(120,110,'#e8384f',0)+balloon(180,90,'#ffd23f',.5)+balloon(640,100,'#7ad7ff',.3)+balloon(700,120,'#9cf07a',.8)+G(400,300,.9,cake({alt:1,candles:1}))+G(250,330,.62,person({dress:'#2f7de1',party:'#ffd23f'}),'bob')+G(560,330,.6,person({dress:'#ff8fd1',long:1,party:'#7ad7ff'}),'bob')+G(170,330,.55,person({dress:'#9cf07a',hair:'#6b3a1e',party:'#e8384f'}),'bob')+bubble(260,40,'The cake I dreamed about!',{d:.8})+windowFrame()+G(700,110,.8,booboo('big'),'float','in-r',1.4)},
+
+{ch:C2,t:'Brownies at home',x:'Smiling, Boo-Boo floats back to the banyan tree. Sniff! Sniff! Something is baking at home. Mother has made fresh brownies just for her. Boo-Boo gives her the biggest hug. "Thank you, Mother. I love you!"',
+ a:()=>homeTree()+brownies(160,300,true)+G(420,300,1.1,mother('bliss'),'float')+G(530,305,1,booboo('bliss'),'float')+`<g transform="translate(478 220)"><g class="pop" style="animation-delay:1s"><g class="bob"><path d="M0,10 C-30,-15 -10,-35 0,-18 C10,-35 30,-15 0,10Z" fill="#e8384f"/></g></g></g>`+bubble(560,140,'I love you!',{d:1.6})},
+
+{ch:'The end',t:'The end, for now',x:'Being kind makes everyone happy, and when we make a mistake, the best thing to do is to set it right. Boo-Boo still has four months to win GGPa’s award. What good deed will she do next?',m:1,
+ a:()=>banyan()+G(400,250,1.3,booboo('big'),'float','pop')+G(250,320,.6,mother(),'float2','fade',.6)+G(550,320,.6,ggpa('happy'),'float2','fade',.9)+big(400,90,'The End','#ffd23f',56,1.4)+sparkles([[300,180],[500,180],[260,260],[540,260]])}
+];
+
+/* ---------- player ---------- */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bar=$('bar');
+let i=0,playing=false,timer=0,tick=0,voiceOn=false,t0=0,dur=0;
+const st=window.claude?.hot;
+$('dots').innerHTML=S.map((s,k)=>`<button class="${s.ch===C2?'c2':''}" aria-label="Scene ${k+1}: ${s.t.replace(/"/g,'')}"></button>`).join('');
+const dots=[...$('dots').children];
+
+function speak(text,done){
+  try{
+    const sy=window.speechSynthesis;if(!sy)return done&&done();
+    sy.cancel();const u=new SpeechSynthesisUtterance(text);
+    const v=sy.getVoices();u.voice=v.find(x=>/en-IN/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
+    u.rate=.92;u.pitch=1.15;u.onend=()=>done&&done();u.onerror=()=>done&&done();sy.speak(u);
+  }catch(e){done&&done()}
+}
+function stopSpeech(){try{window.speechSynthesis?.cancel()}catch(e){}}
+
+function show(k){
+  i=(k+S.length)%S.length;const s=S[i];
+  stage.innerHTML=svg(s.a())+'<div class="bar" id="bar"></div>';
+  $('chap').textContent=s.ch;$('ttl').textContent=s.t;$('txt').textContent=s.x;$('txt').className=s.m?'moral':'';
+  dots.forEach((d,n)=>d.classList.toggle('on',n===i));
+  $('prev').disabled=i===0;$('next').disabled=i===S.length-1;
+  st?.snapshot?.(()=>({i}));
+  clearTimeout(timer);cancelAnimationFrame(tick);
+  dur=Math.max(9000,s.x.split(' ').length*380);
+  if(voiceOn) speak(s.t+'. '+s.x,()=>{if(playing&&voiceOn){clearTimeout(timer);timer=setTimeout(adv,1500)}});
+  if(playing){t0=performance.now();timer=setTimeout(adv,voiceOn?dur*2.2:dur);loop()}
+}
+function loop(){const b=document.getElementById('bar');if(!b)return;b.style.width=Math.min(100,(performance.now()-t0)/dur*100)+'%';tick=requestAnimationFrame(loop)}
+function adv(){if(i<S.length-1)show(i+1);else setPlay(false)}
+function setPlay(p){playing=p;$('play').textContent=p?'❚❚ Pause':(i===S.length-1?'↺ Play again':'▶ Play story');if(p){if(i===S.length-1)i=-1;show(i===-1?0:i)}else{clearTimeout(timer);cancelAnimationFrame(tick);stopSpeech();const b=document.getElementById('bar');if(b)b.style.width='0'}}
+
+$('prev').onclick=()=>{stopSpeech();show(i-1)};
+$('next').onclick=()=>{stopSpeech();show(i+1)};
+$('play').onclick=()=>setPlay(!playing);
+$('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',voiceOn);if(voiceOn){const s=S[i];speak(s.t+'. '+s.x)}else stopSpeech()};
+dots.forEach((d,n)=>d.onclick=()=>{stopSpeech();show(n)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stopSpeech();show(i+1)}if(e.key==='ArrowLeft'){stopSpeech();show(i-1)}});
+const start=d=>show(+(d?.i)||0);
+st?.ready?st.ready(start):start(st?.data??{});
+}
+</script>
+</body>
+</html>
